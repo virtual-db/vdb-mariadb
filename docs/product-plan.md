@@ -1,6 +1,6 @@
 # VDB for MariaDB: Product Plan
 
-**Status:** Planning only. Nothing is built or run.  
+**Status:** In development since 2026-12-22. Q-01, Q-05, Q-07 and Q-09 are decided (§7); nothing is released.  
 **Affects:** `vdb-mariadb`, `vdb-mariadb-plugins`, `vdb-mysql-engine` (MariaDB variant)  
 **Related:** the MySQL product plan and implementation plan in `vdb-planning`, `ADR-Native-Engine-Architecture.md`, `Proposal-Engine-Authentication.md`, `Proposal-MySQL-Engine-Shim-Go-Core.md`
 
@@ -32,10 +32,11 @@ is never written (MySQL product doc 01 §1). VDB for MariaDB brings that product
 - **It is a MariaDB variant of VDB's MySQL-family engine**, not a second engine architecture (D-90; MySQL implementation doc 01 §1.2; 09 §1.3). The engine is `vdb-mysql-engine`; the MariaDB plug-in library is `vdb-mariadb-plugins`; this repository is the `vdb-mariadb` assembly (D-90; MySQL product doc 18).
 - **Delivery order is MySQL, then MariaDB, then PostgreSQL** (ADR §4.1). The same order appears in the Auth proposal header and in the Shim proposal ("VDB for MySQL first; the shape is meant to carry to MariaDB and PostgreSQL").
 - **MySQL only is built for now** (D-60, MySQL product doc 18). MariaDB comes after MySQL v1, on the same core (MySQL product doc 17: "Afterwards: MariaDB on the same core"; doc 19 §5).
-- **Current state: planning only.** No MariaDB code, plug-in or image exists. Public documentation lists MariaDB as
+- **Current state: in development.** The variant, the plug-ins and the assembly exist and run over a MariaDB 11.8 Source
+  (`README.md`); nothing is released. Sections 1 to 6 were written before that. Public documentation lists MariaDB as
   Planned with "LTS releases" (`vdb-docs/index.md:69-72`; `vdb-docs/docs/introduction.md:75-76`).
 - **Why now, and what starts the work:** the MySQL product plan names "MySQL v1 shipped, and demand for the other
-  databases" (doc 19 §5); the timing and trigger are open (Q-09).
+  databases" (doc 19 §5); BMO started the work on 2026-12-22 (Q-09).
 
 ## 2. Relationship to VDB for MySQL
 
@@ -148,18 +149,17 @@ question below is open.
 
 | Scope item | Status | Evidence and source |
 |---|---|---|
-| Target MariaDB server release and supported Source levels, paired same-flavour | Open — Q-01 | MySQL D-03 pins MySQL 8.4, current LTS, for server and Source (MySQL product doc 18:16); public docs say MariaDB "LTS releases" (`vdb-docs/index.md:69-72`); research used MariaDB 11.8 (ADR §13:343; Auth proposal §10:188); same-flavour pairing in ADR §5.6:203 |
+| Target MariaDB server release and supported Source levels, paired same-flavour | Decided: MariaDB 11.8 LTS for both — Q-01 | MySQL D-03 pins MySQL 8.4, current LTS, for server and Source (MySQL product doc 18:16); public docs say MariaDB "LTS releases" (`vdb-docs/index.md:69-72`); research used MariaDB 11.8 (ADR §13:343; Auth proposal §10:188); same-flavour pairing in ADR §5.6:203 |
 | Whether v1 uses MariaDB's engine-driven table discovery to create tables on first use | Open — Q-02 | ADR §5.5:198; §13:343; MySQL product doc 19 §5:74; Shim proposal:187 |
 | Whether v1 attempts clean-table pass-through | Open — Q-03 | ADR §6:237; §9:281 |
 | Dialect, collation and authentication gaps for MariaDB serving MariaDB clients | Open — Q-04 | ADR §9:282; §13:355 |
-| Login methods VDB for MariaDB accepts and relays, and MariaDB-side client verification | Open — Q-05 | MySQL D-74 sets MySQL v1 methods (MySQL product doc 18:72); Auth proposal §3:74-78; §8:158-159; §10:194-195 |
+| Login methods VDB for MariaDB accepts and relays, and MariaDB-side client verification | Decided: `mysql_native_password` and `caching_sha2_password` — Q-05 | MySQL D-74 sets MySQL v1 methods (MySQL product doc 18:72); Auth proposal §3:74-78; §8:158-159; §10:194-195 |
 | Carried requirements, feature scope and definition-of-done wording for MariaDB | Open — Q-10 | MySQL product doc 01 §2, §3, §5, §6 |
-| Repository contents and artifact naming | Open — Q-07, Q-06 | D-90; MySQL implementation doc 01 §6; §7 below |
-| Starting trigger and dependence on MySQL v1 and the variant interfaces | Open — Q-09 | MySQL product doc 17:69; doc 19 §5:77; MySQL implementation doc 09 §1.3:70 |
+| Repository contents and artifact naming | Names decided — Q-07; publication open — Q-06 | D-90; MySQL implementation doc 01 §6; §7 below |
+| Starting trigger and dependence on MySQL v1 and the variant interfaces | Decided: started 2026-12-22 — Q-09 | MySQL product doc 17:69; doc 19 §5:77; MySQL implementation doc 09 §1.3:70 |
 | Licensing review before release | Open — Q-08 | ADR §8:263; §9:284 |
 
-Until these are decided, this plan claims no supported MariaDB version, supported Source, feature list, binary name,
-plug-in name or release artifact.
+Until the rest is decided, this plan claims no feature list or release artifact.
 
 ## 6. Repositories and naming
 
@@ -168,8 +168,8 @@ plug-in name or release artifact.
 | Repository | Status | Holds | Source |
 |---|---|---|---|
 | `vdb-mariadb` | Named by D-90; this repository exists with standard repository files and planning docs | The MariaDB assembly, shaped like `vdb-mysql` (D-90); its exact contents, artifact names and image publication are open (Q-06, Q-07; §6.1 below) | D-90; MySQL product doc 18:88; `CONTRIBUTING.md`:8-13, 15-20 |
-| `vdb-mariadb-plugins` | Decided as a repository; not created | Its `vdb.so`, speaking the same plug-in protocol as the MySQL plug-ins (D-81 protocol owned by `vdb-mysql-engine/protocol`) | D-90; MySQL product doc 18:88; MySQL implementation doc 01 §1.1:35 |
-| `vdb-mysql-engine` | Exists for MySQL 8.4; the variant seam is not yet implemented | The MySQL-family engine with the four variant interfaces a MariaDB variant implements; v1 builds only `MySQL84` | D-90; MySQL implementation doc 09 §1.3; §2.2 above |
+| `vdb-mariadb-plugins` | Created locally on 2026-12-22 | Its `vdb.so`, speaking the same plug-in protocol as the MySQL plug-ins (D-81 protocol owned by `vdb-mysql-engine/protocol`) | D-90; MySQL product doc 18:88; MySQL implementation doc 01 §1.1:35 |
+| `vdb-mysql-engine` | Exists; the variant seam and the MariaDB 11.8 variant are on a branch | The MySQL-family engine with the four variant interfaces a MariaDB variant implements; v1 builds only `MySQL84` | D-90; MySQL implementation doc 09 §1.3; §2.2 above |
 | `vdb-core` | Exists; database-agnostic | Unchanged for MariaDB | D-60; D-88; MySQL implementation doc 01 §1.1:39 |
 
 The MySQL assembly is the reference shape for this repository: `vdb-mysql/README.md:7-13` (the `main.go` wiring,
@@ -184,8 +184,7 @@ Repository conventions that apply here:
 - The assembly license is ELv2 (`LICENSE.md`; MySQL implementation doc 01 §4:115); the C++ plug-in's license follows Q-08.
 - `CONTRIBUTING.md` records the local placement rules and status (`vdb-mariadb/CONTRIBUTING.md:8-13`, `:15-20`).
 - CI: the convention expects `.github/workflows/` to hold CI in every repository (MySQL implementation doc 01 §4:117).
-  No workflow files exist yet: the repository is planning-only, with no code to build or test, so CI is deferred until
-  implementation work exists. The `.github/workflows/` directory exists and is empty.
+  No workflow files exist yet: CI comes with the repository's publication.
 
 ### 6.2 Naming
 
@@ -195,21 +194,24 @@ names:
 | Thing | MySQL name | MariaDB name |
 |---|---|---|
 | C++ library | `vdb.so` | Decided: `vdb.so` in `vdb-mariadb-plugins`, same protocol (D-90) |
-| Plug-ins | `vdb_mysql_storage`, `vdb_mysql_auth`, `vdb_mysql_auth_native`, `vdb_mysql_statements` (D-47) | Open — Q-07 |
-| C++ handler class | `ha_vdb_mysql_storage` | Open — Q-07; `ha_vdb` is the generic handler name in the Shim proposal:38,71,186-187 |
-| Go binary | `vdb-mysql` | Open — Q-07; the repository is named `vdb-mariadb` (D-90) |
-| Environment variables | `VDB_` plus the setting name in upper case | Open — Q-07 |
-| `mysqld` status variables | `vdb_` prefix | Open — Q-07 |
-| Module paths | `github.com/virtual-db/vdb-core`, `github.com/virtual-db/vdb-mysql-engine`, `github.com/virtual-db/vdb-mysql-plugins` | Open — Q-07 |
+| Plug-ins | `vdb_mysql_storage`, `vdb_mysql_auth`, `vdb_mysql_auth_native`, `vdb_mysql_statements` (D-47) | `vdb_mariadb_storage`, `vdb_mariadb_auth`, `vdb_mariadb_auth_native`, `vdb_mariadb_statements` |
+| C++ handler class | `ha_vdb_mysql_storage` | `ha_vdb` |
+| Go binary | `vdb-mysql` | `vdb-mariadb` |
+| Environment variables | `VDB_` plus the setting name in upper case | The same |
+| `mysqld` status variables | `vdb_` prefix | The same |
+| Module paths | `github.com/virtual-db/vdb-core`, `github.com/virtual-db/vdb-mysql-engine`, `github.com/virtual-db/vdb-mysql-plugins` | `github.com/virtual-db/vdb-mariadb`; the engine and core are shared. The plug-ins are C++ and have no module |
 
-No MariaDB artifact name is decided beyond the repository names `vdb-mariadb` and `vdb-mariadb-plugins` (D-90; MySQL product doc 18:88).
+These names were decided on 2026-12-22 (Q-07). The repository names are `vdb-mariadb` and `vdb-mariadb-plugins` (D-90; MySQL product doc 18:88).
 
 ## 7. Open questions
 
-None of these is decided. Each awaits a D- entry in the decision register; work that depends on one stops until it is
+Q-01, Q-05, Q-07 and Q-09 are decided, as each says. They still need their D- entries in `vdb-planning`. None of the
+others is decided. Each awaits a D- entry in the decision register; work that depends on one stops until it is
 decided.
 
 ### Q-01. Which MariaDB release does VDB for MariaDB run, and which Sources does it support?
+
+**Decided 2026-12-22 (BMO): option A, MariaDB 11.8 LTS for both the server and the Source.** Built with 11.8.10.
 
 **Question.** Which MariaDB server release does VDB's server run, and which MariaDB Source releases are supported?
 
@@ -297,6 +299,9 @@ the oracle generator's collation coverage and the public known-limitations docum
 
 ### Q-05. Which login methods does VDB for MariaDB accept, and how are MariaDB-side clients verified?
 
+**Decided 2026-12-22 (BMO): option A, `mysql_native_password` and `caching_sha2_password`.** Checked with MariaDB's
+command-line client only; the wider client matrix is still to do.
+
 **Question.** Which authentication methods does VDB for MariaDB accept and relay, and what spike verifies them on a
 MariaDB server with MariaDB client drivers?
 
@@ -343,6 +348,8 @@ implementation plan.
 
 ### Q-07. What are the MariaDB artifact names?
 
+**Decided 2026-12-22 (BMO): option A's names**, except that the C++ handler class is `ha_vdb`.
+
 **Question.** What names do the MariaDB binary, plug-ins, handler class, Go module paths, environment variables and
 status variables use?
 
@@ -385,6 +392,8 @@ reuse of FederatedX, Spider and CONNECT code; the license text for `vdb-mariadb-
 18:54).
 
 ### Q-09. When does MariaDB work start, and what must exist in `vdb-mysql-engine` first?
+
+**Decided 2026-12-22 (BMO): start now, with the `internal/variant` seam built first** (option B's order).
 
 **Question.** What is the trigger for starting the MariaDB product, and does it wait for MySQL v1 and the
 `internal/variant` seam?

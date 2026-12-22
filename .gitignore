@@ -22,3 +22,6 @@ go.work
 go.work.sum
 
 vdb-mariadb-*
+
+# The trial Source log
+/trial/out/

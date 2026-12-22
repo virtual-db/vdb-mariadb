@@ -16,3 +16,11 @@ CREATE TABLE history (id INT PRIMARY KEY) WITH SYSTEM VERSIONING;
 CREATE SEQUENCE ids;
 CREATE VIEW paid AS SELECT o.id, u.name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.state = 'paid';
 CREATE FUNCTION dbl(x INT) RETURNS INT DETERMINISTIC RETURN x * 2;
+
+-- UNIQUE keys on long columns: MariaDB keeps them as hidden hashes.
+CREATE TABLE longs (id INT AUTO_INCREMENT PRIMARY KEY, b BLOB, t TEXT, n INT, UNIQUE KEY ub (b), UNIQUE KEY utn (t, n));
+INSERT INTO longs VALUES (1, 'a', 'Alpha', 1), (2, 'b', 'Beta', 2), (3, NULL, NULL, 3), (4, REPEAT('x', 5000), 'long', 4);
+CREATE TABLE longs_nokey (t TEXT, n INT, UNIQUE KEY ut (t));
+INSERT INTO longs_nokey VALUES ('one', 1), ('two', 2), (NULL, 3), (NULL, 3);
+CREATE TABLE virt_nokey (a INT, b INT, s INT AS (a + b) VIRTUAL, p INT AS (a * b) STORED);
+INSERT INTO virt_nokey (a, b) VALUES (1, 1), (2, 2), (2, 2), (3, NULL);

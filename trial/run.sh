@@ -87,6 +87,19 @@ sleep 0.5
 vdb <<< "BEGIN; UPDATE users SET amount = 6 WHERE id = 2; SELECT SLEEP(0.1); UPDATE users SET amount = 6 WHERE id = 1; COMMIT;" > out/dead2
 wait
 is "a deadlock ends one of the two" '^1$' "$(cat out/dead1 out/dead2 | grep -c 'ERROR 1213')"
+{ vdb <<< "BEGIN; INSERT INTO longs VALUES (100, 'race', 'r', 100); SELECT SLEEP(2); COMMIT;" > /dev/null; } &
+sleep 1
+is "a long UNIQUE value another session is inserting is waited for" "ERROR 1062.*'race'" "$(vdb <<< "INSERT INTO longs VALUES (101, 'race', 's', 101);")"
+wait
+{ vdb <<< "BEGIN; INSERT INTO longs VALUES (102, 'undone', 't', 102); SELECT SLEEP(2); ROLLBACK;" > /dev/null; } &
+sleep 1
+is "and free again after a rollback" '^103$' "$(vdb <<< "INSERT INTO longs VALUES (103, 'undone', 'u', 103); SELECT id FROM longs WHERE b = 'undone';")"
+wait
+{ vdb <<< "BEGIN; SELECT COUNT(*) FROM longs; SELECT SLEEP(2); INSERT INTO longs VALUES (105, 'later', 'w', 105); COMMIT;" > out/later; } &
+sleep 1
+vdb <<< "INSERT INTO longs VALUES (104, 'later', 'v', 104);" > /dev/null
+wait
+is "a long UNIQUE value committed after the snapshot is a duplicate" "ERROR 1062.*'later'" "$(cat out/later)"
 
 echo "--- schema poll"
 client source-db test_admin testadmin <<< 'CREATE TABLE late (id INT PRIMARY KEY, v VARCHAR(9)); INSERT INTO late VALUES (1, "new"); ALTER TABLE parted ADD COLUMN w INT DEFAULT 8;'

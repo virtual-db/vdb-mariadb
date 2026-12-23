@@ -21,7 +21,6 @@ VDB for MariaDB has every limitation of `vdb-mysql/docs/known-limitations.md`, a
 
 | Behaviour | Why |
 |---|---|
-| **A known fault:** in a Source table with no primary key and no `UNIQUE` key on `NOT NULL` columns, a row deleted or changed in VDB can still be found by an exact match on another `UNIQUE` key, and its value cannot be inserted again. Reading the table any other way is right | `vdb-core`'s key lookups do not count the hidden rows of such tables. The code is shared with VDB for MySQL |
 | Each insert into a Source table with a `UNIQUE` key on a long `BLOB` or `TEXT` makes the Source search the whole table | MariaDB keeps such a key as an index on a hidden hash, which a client of the Source cannot use |
 | `ADD UNIQUE KEY` does not look for duplicates in the rows already there | It would read the whole Source table |
 | The parent columns of a foreign key must be a unique key, and column types are not compared | InnoDB's own checks are not part of `mariadbd` |

@@ -24,3 +24,5 @@ CREATE TABLE longs_nokey (t TEXT, n INT, UNIQUE KEY ut (t));
 INSERT INTO longs_nokey VALUES ('one', 1), ('two', 2), (NULL, 3), (NULL, 3);
 CREATE TABLE virt_nokey (a INT, b INT, s INT AS (a + b) VIRTUAL, p INT AS (a * b) STORED);
 INSERT INTO virt_nokey (a, b) VALUES (1, 1), (2, 2), (2, 2), (3, NULL);
+CREATE TABLE uniq_nokey (u INT NULL, n INT, UNIQUE KEY (u));
+INSERT INTO uniq_nokey VALUES (1, 1), (2, 2), (3, 3), (NULL, 4), (NULL, 4);

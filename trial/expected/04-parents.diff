@@ -34,16 +34,16 @@
 @@
 +p
 @@
--9 rows in set
-+8 rows in set
+-10 rows in set
++9 rows in set
 @@
 -history
 -ids
 @@
 +p
 @@
--9 rows in set
-+8 rows in set
+-10 rows in set
++9 rows in set
 @@
--Query OK, 9 rows affected
-+Query OK, 8 rows affected
+-Query OK, 10 rows affected
++Query OK, 9 rows affected

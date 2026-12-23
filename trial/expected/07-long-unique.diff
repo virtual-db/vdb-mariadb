@@ -1,13 +1,4 @@
 @@
-+ERROR 1062 (23000) at line 38: Duplicate entry 'two' for key 'ut'
-@@
--
--Query OK, 1 row affected
-@@
--two	22
--5 rows in set
-+4 rows in set
-@@
 -Query OK, 2 rows affected
 -Records: 2  Duplicates: 0  Warnings: 0
 +Query OK, 0 rows affected

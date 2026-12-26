@@ -15,4 +15,4 @@ checks VDB in about a minute:
 `KEEP=1` leaves the stack running: VDB on port 13306, the Source on 13307, the plain MariaDB on 13308. `make trial-down`
 removes it. `UPDATE=1` rewrites `expected/`; review the change before committing it.
 
-`results/` holds the collation proofs that `vdb-mysql-engine`'s `proven-mariadb.yaml` refers to.
+`results/` holds the collation proofs that `vdb-mariadb-engine`'s `proven.yaml` refers to.

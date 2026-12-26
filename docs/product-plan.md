@@ -2,6 +2,7 @@
 
 **Status:** In development since 2026-12-22. Q-01, Q-05, Q-07 and Q-09 are decided (§7); nothing is released.  
 **Affects:** `vdb-mariadb`, `vdb-mariadb-plugins`, `vdb-mysql-engine` (MariaDB variant)  
+**Superseded in part, 2026-12-26:** MariaDB is no longer a variant of `vdb-mysql-engine`. It has its own `vdb-mariadb-engine` and server management, and shares `vdb-mysql-storage` and `vdb-mysql-daemon` with MySQL (D-94, `vdb-planning`). Read the variant wording below as history.  
 **Related:** the MySQL product plan and implementation plan in `vdb-planning`, `ADR-Native-Engine-Architecture.md`, `Proposal-Engine-Authentication.md`, `Proposal-MySQL-Engine-Shim-Go-Core.md`
 
 This document says what VDB for MariaDB is, how it relates to VDB for MySQL, what carries over, what differs and what

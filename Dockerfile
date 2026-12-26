@@ -1,8 +1,10 @@
 # vdb-mariadb: the environment image, built from source, in vdb-mysql's shape.
 #
 #   plugins-src  vdb-mariadb-plugins, a local checkout (--build-context plugins-src=)
-#   engine-src   vdb-mysql-engine, a local checkout (--build-context engine-src=);
-#                go.mod replaces the module with it until the variant is released
+#   core-src, engine-src, storage-src, daemon-src
+#                local checkouts of vdb-core, vdb-mariadb-engine, vdb-mysql-storage and
+#                vdb-mysql-daemon; go.mod replaces the modules with them until they
+#                are released
 #   toolchain    compilers and MariaDB's build dependencies (the plug-ins'
 #                build/toolchain.sh, the one list of them)
 #   server       MariaDB's source (by default the first line of the plug-ins'
@@ -23,7 +25,10 @@ ARG BASE=oraclelinux:10-slim
 ARG MARIADB_RELEASE=
 
 FROM scratch AS plugins-src
+FROM scratch AS core-src
 FROM scratch AS engine-src
+FROM scratch AS storage-src
+FROM scratch AS daemon-src
 
 FROM ${BASE} AS toolchain
 COPY --from=plugins-src /build/toolchain.sh /tmp/toolchain.sh
@@ -50,10 +55,14 @@ COPY --from=build /out/usr/local/mariadb /usr/local/mariadb
 
 FROM golang:1.27.4 AS go
 WORKDIR /build/vdb-mariadb
-COPY --from=engine-src . /build/vdb-mysql-engine
+COPY --from=core-src . /build/vdb-core
+COPY --from=engine-src . /build/vdb-mariadb-engine
+COPY --from=storage-src . /build/vdb-mysql-storage
+COPY --from=daemon-src . /build/vdb-mysql-daemon
 COPY go.mod go.sum ./
 RUN go mod download
-COPY main.go ./
+COPY *.go ./
+COPY internal/ ./internal/
 ARG VERSION=dev
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /vdb-mariadb .
 

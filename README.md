@@ -1,9 +1,9 @@
 # vdb-mariadb
 
 VDB for MariaDB is the MariaDB product of VirtualDB: a MariaDB-compatible database environment over a read-only
-Source. It is a variant of `vdb-mysql-engine`, not a separate engine (D-90). `vdb-core` stays database-agnostic, and
-the MariaDB product adds `vdb-mariadb-plugins` (its `vdb.so`, speaking the same protocol) and this assembly
-repository, shaped like `vdb-mysql` (D-90; MySQL implementation plan 01 §1.2; 09 §1.3).
+Source. It wires `vdb-core`, `vdb-mariadb-engine` (storage) and `vdb-mysql-daemon` (logins, the plug-in socket,
+VDB's rules) together and manages `mariadbd`, its accounts and its tables (D-94). Its `vdb.so` is
+`vdb-mariadb-plugins`.
 
 ## Status
 
@@ -13,8 +13,8 @@ differs, and what has not been tested.
 
 ## Build
 
-The plug-ins and the engine come from sibling checkouts (`../vdb-mariadb-plugins`, `../vdb-mysql-engine` on its MariaDB
-branch) until they are released.
+The plug-ins and the libraries (`vdb-core`, `vdb-mariadb-engine`, `vdb-mysql-storage`, `vdb-mysql-daemon`) come from
+sibling checkouts until they are released.
 
 ```sh
 ../vdb-mariadb-plugins/build/dev.sh server   # once: build mariadbd
@@ -28,13 +28,10 @@ make trial                                   # check it against a MariaDB 11.8 S
 
 ## Relationship to VDB for MySQL
 
-- MariaDB is a variant of `vdb-mysql-engine`, not another engine (D-90). Four areas of the engine sit behind small
-  interfaces a MariaDB variant implements: grant reading and applying, authentication methods, the supervisor and
-  data-directory template, and the collation and pushdown lists (D-90; MySQL implementation plan 09 §1.3).
+- The two products share the storage and daemon libraries (D-94). Server management is each product's own, even
+  where the code looks alike, so that neither database's needs leak into the other.
 - Delivery order is MySQL, then MariaDB, then PostgreSQL (`vdb-planning/docs/ADR-Native-Engine-Architecture.md`
-  §4.1). The MySQL roadmap places MariaDB after MySQL v1, on the same core (MySQL product plan doc 17; doc 19 §5).
-- The MariaDB product is a sibling of `vdb-mysql`, not a change to it: `vdb-mysql` remains the MySQL assembly
-  (`vdb-mysql/README.md`; D-90).
+  §4.1).
 
 ## Documentation
 

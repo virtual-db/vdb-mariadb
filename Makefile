@@ -1,8 +1,10 @@
-# Makefile: developer targets for vdb-mariadb. The plug-ins and the engine come
-# from the sibling checkouts: neither is released with MariaDB support yet.
+# Makefile: developer targets for vdb-mariadb. The plug-ins and the libraries
+# come from the sibling checkouts: they are not released yet.
 PLUGINS ?= ../vdb-mariadb-plugins
-ENGINE ?= ../vdb-mysql-engine
-CONTEXTS = --build-context plugins-src=$(PLUGINS) --build-context engine-src=$(ENGINE)
+ENGINE ?= ../vdb-mariadb-engine
+LIBS = --build-context core-src=../vdb-core --build-context engine-src=$(ENGINE) \
+	--build-context storage-src=../vdb-mysql-storage --build-context daemon-src=../vdb-mysql-daemon
+CONTEXTS = --build-context plugins-src=$(PLUGINS) $(LIBS)
 DEV = $(CONTEXTS) --build-context mariadb=docker-image://vdb-mariadb-plugins:dev
 
 .PHONY: lint build image image-dev trial trial-down

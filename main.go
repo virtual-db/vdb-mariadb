@@ -1,6 +1,6 @@
-// Command vdb-mariadb is VDB for MariaDB: it wires vdb-core and the MariaDB
-// 11.8 variant of vdb-mysql-engine together and runs them (D-90).
-// Everything it does lives in those two modules; this file only connects them.
+// Command vdb-mariadb is VDB for MariaDB: it wires vdb-core, vdb-mariadb-engine
+// (storage) and vdb-mysql-daemon (logins, the plug-in socket, VDB's rules)
+// together, manages mariadbd, and runs them (implementation plan doc 09 §2.2).
 package main
 
 import (
@@ -9,7 +9,9 @@ import (
 	"os"
 
 	core "github.com/virtual-db/vdb-core"
-	engine "github.com/virtual-db/vdb-mysql-engine"
+	engine "github.com/virtual-db/vdb-mariadb-engine"
+
+	"github.com/virtual-db/vdb-mariadb/internal/config"
 )
 
 // version is set at build time with -ldflags "-X main.version=<tag>".
@@ -19,16 +21,27 @@ func main() {
 	if len(os.Args) == 3 && os.Args[1] == "check-collations" {
 		os.Exit(checkCollations(os.Args[2]))
 	}
-	cfg, err := engine.MariaDB118.ConfigFromEnv()
+	cfg, err := config.Load()
 	if err != nil {
+		setupLogging("json")
 		slog.Error("vdb-mariadb: configuration", "pkg", "main", "err", err)
 		os.Exit(2)
 	}
-	engine.Version = version
+	setupLogging(cfg.LogFormat)
 
-	app := core.New(cfg.CoreConfig())
-	driver := engine.NewDriver(cfg, app.DriverAPI())
-	app.UseDriver(driver)
+	app := core.New(core.Config{
+		PluginDir:        cfg.PluginDir,
+		MemoryReserve:    cfg.MemoryReserve,
+		DeltaMaxBytes:    cfg.DeltaMaxBytes,
+		CountDeclineKeys: cfg.CountMaxShadowed,
+		LookupBatch:      cfg.Source.LookupBatch,
+	})
+	env, err := newEnvironment(cfg, app.DriverAPI(), version)
+	if err != nil {
+		slog.Error("vdb-mariadb: start", "pkg", "main", "err", err)
+		os.Exit(1)
+	}
+	app.UseDriver(env)
 
 	if err := app.Run(); err != nil {
 		slog.Error("vdb-mariadb stopped", "pkg", "main", "err", err)
@@ -36,15 +49,28 @@ func main() {
 	}
 }
 
-// checkCollations is the image build's check: the engine's proven-mariadb.yaml
-// must have an entry for the image's MariaDB release, or every non-binary
-// string index of that image would read whole tables.
+func setupLogging(format string) {
+	opts := &slog.HandlerOptions{Level: slog.LevelInfo}
+	if os.Getenv("VDB_LOG_LEVEL") == "debug" {
+		opts.Level = slog.LevelDebug
+	}
+	var h slog.Handler = slog.NewJSONHandler(os.Stderr, opts)
+	if format == "text" {
+		h = slog.NewTextHandler(os.Stderr, opts)
+	}
+	slog.SetDefault(slog.New(h))
+}
+
+// checkCollations is the image build's check: the engine's
+// proven.yaml must have an entry for the image's mariadbd release, or every
+// non-binary string index of that image would read whole tables.
 func checkCollations(release string) int {
-	if engine.MariaDB118.CollationsProven(release) {
-		fmt.Printf("vdb-mariadb: collations proven for MariaDB %s\n", release)
+	if engine.CollationsProven(release) {
+		fmt.Printf("vdb-mariadb: collations proven for mariadbd %s\n", release)
 		return 0
 	}
-	fmt.Fprintf(os.Stderr, "vdb-mariadb: no proven collations for MariaDB %s in vdb-mysql-engine's proven-mariadb.yaml.\n"+
-		"Run the collation proof suite for this release (vdb-tests: runner collations) and add its results there first.\n", release)
+	fmt.Fprintf(os.Stderr, "vdb-mariadb: no proven collations for mariadbd %s in vdb-mariadb-engine's proven.yaml.\n"+
+		"Run the collation proof suite for this release (vdb-tests: runner collations) and add its results to\n"+
+		"vdb-mariadb-engine/proven.yaml first.\n", release)
 	return 1
 }

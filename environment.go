@@ -236,7 +236,7 @@ func (s *environment) mysqldExec(ctx context.Context, stmt string) error {
 func (s *environment) listen(context.Context) error {
 	s.events = events.New(events.Product{
 		Core:      eventCore{s.api},
-		Intercept: func() bool { return s.api.HasHandlers("vdb.query.received.intercept") },
+		Intercept: s.queryHandled,
 		Rewrite: func(statement string) []events.Range {
 			var out []events.Range
 			for _, r := range s.eng.RemoveEngineClause(statement) {
@@ -256,6 +256,17 @@ func (s *environment) listen(context.Context) error {
 	}
 	s.listener = l
 	return nil
+}
+
+// queryHandled reports whether any handler is attached to vdb.query.received,
+// so that the plug-in has to send it each statement and wait.
+func (s *environment) queryHandled() bool {
+	for _, point := range []string{"build_context", "intercept", "emit"} {
+		if s.api.HasHandlers("vdb.query.received." + point) {
+			return true
+		}
+	}
+	return false
 }
 
 // eventCore passes connection and statement events to vdb-core.

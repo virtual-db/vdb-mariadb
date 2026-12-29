@@ -128,7 +128,7 @@ func (s *environment) Run() error {
 	return nil
 }
 
-// Step 5: TLS to the Source and the service-account pool.
+// Step 5: connect to the Source and the service-account pool.
 func (s *environment) connectSource(ctx context.Context) error {
 	if err := s.eng.Connect(ctx); err != nil {
 		return err
@@ -166,7 +166,7 @@ func (s *environment) discover(ctx context.Context) error {
 		ServiceUser: s.cfg.Source.User,
 	})
 	src := s.eng.Source()
-	if c, err := handshake.Dial(src.Addr(), src.TLS(), s.cfg.Source.ConnectWait); err == nil {
+	if c, err := handshake.Dial(src.Addr(), src.TLS(), src.TLSRequired(), s.cfg.Source.ConnectWait); err == nil {
 		s.grants.SetDefaultMethod(c.ServerDef)
 		c.Close()
 	}
@@ -247,7 +247,7 @@ func (s *environment) listen(context.Context) error {
 		DDL: func(m *protocol.DdlCaptured) error { return ddl.Record(s.api.Catalog(), s.eng, m) },
 	})
 	src := s.eng.Source()
-	s.relay = &login.Relay{Addr: src.Addr(), TLS: src.TLS(), Timeout: s.cfg.Source.ConnectWait + 5*time.Second,
+	s.relay = &login.Relay{Addr: src.Addr(), TLS: src.TLS(), RequireTLS: src.TLSRequired(), Timeout: s.cfg.Source.ConnectWait + 5*time.Second,
 		Success: s.grants.AfterLogin}
 	l, err := protocol.Listen(s.cfg.Socket, "vdb-mariadb "+s.version, protocol.Handlers{
 		Data: s.eng.Serve, Kill: s.eng.ServeKill, Login: &login.Handler{Relay: s.relay}, Event: s.events})

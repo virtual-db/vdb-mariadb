@@ -25,6 +25,7 @@ pins a tag of the plug-ins. The commands below build from a checkout of `vdb-mar
 ../vdb-mariadb-plugins/build/dev.sh dist     # both, as the image vdb-mariadb-plugins:dev
 make image-dev                               # vdb-mariadb:dev
 make trial                                   # check it against a MariaDB 11.8 Source
+make oracle                                  # compare it with InnoDB over generated statements
 ```
 
 `make image` does the whole build in one Docker build instead.
@@ -37,6 +38,7 @@ make trial                                   # check it against a MariaDB 11.8 S
 | [`docs/configuration.md`](docs/configuration.md) | Settings |
 | [`docs/known-limitations.md`](docs/known-limitations.md) | What is refused, what differs, what is untested |
 | [`trial/README.md`](trial/README.md) | The checks |
+| [`oracle/`](oracle) | The comparison with InnoDB that gates a release |
 
 ## License
 

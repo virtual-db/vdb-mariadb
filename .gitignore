@@ -23,5 +23,6 @@ go.work.sum
 
 vdb-mariadb-*
 
-# The trial Source log
+# The trial's and the oracle's output
 /trial/out/
+/oracle/out/

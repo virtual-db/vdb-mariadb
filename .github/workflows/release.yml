@@ -1,12 +1,12 @@
 # release.yml: the one release path, in vdb-mysql's shape. Tags are plain git
 # tags; publishing a GitHub release for a tag vX.Y.Z builds the production image
-# once per platform, runs the trial against exactly that image, and only if
+# once per platform, runs the oracle against exactly that image, and only if
 # every platform passes publishes it:
 #   ghcr.io/virtual-db/vdb-mariadb:vX.Y.Z   (+ vX.Y and latest for stable tags)
 # and the same tags on registry.vdbm.io when VDBM_REGISTRY_TOKEN is set.
 #
 # Build once, test, promote: each platform builds on a native runner (no QEMU)
-# and pushes its image by digest only, untagged. The trial runs against that
+# and pushes its image by digest only, untagged. The oracle runs against that
 # digest. Publish builds nothing: it tags a multi-platform index of the tested
 # digests. A failed release leaves only untagged images behind.
 #
@@ -27,8 +27,8 @@ env:
   CACHE: ghcr.io/virtual-db/vdb-mariadb-buildcache
 
 jobs:
-  trial:
-    name: Trial (${{ matrix.arch }})
+  oracle:
+    name: Oracle (${{ matrix.arch }})
     if: startsWith(github.event.release.tag_name, 'v')
     strategy:
       matrix:
@@ -67,19 +67,23 @@ jobs:
         run: |
           docker buildx build . --target reference \
             --cache-from type=registry,ref=$CACHE:release-${{ matrix.arch }} --load -t vdb-mariadb:reference
-      - name: Trial against the pushed image
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: oracle/go.mod
+      - name: Oracle against the pushed image
+        working-directory: oracle
         env:
           VDB_IMAGE: ${{ env.GHCR_IMAGE }}@${{ steps.build.outputs.digest }}
           REFERENCE_IMAGE: vdb-mariadb:reference
-        run: ./trial/run.sh
+        run: ./run.sh -seeds-file seeds.txt
       # source-log is left out: the Source's general log belongs to its container.
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}
         with:
-          name: trial-logs-${{ matrix.arch }}
+          name: oracle-logs-${{ matrix.arch }}
           path: |
-            trial/out/
-            !trial/out/source-log/
+            oracle/out/
+            !oracle/out/source-log/
           retention-days: 14
       - name: Record the tested digest
         run: |
@@ -93,7 +97,7 @@ jobs:
 
   publish:
     name: Publish
-    needs: trial
+    needs: oracle
     runs-on: ubuntu-24.04
     permissions:
       contents: read

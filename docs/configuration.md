@@ -1,13 +1,43 @@
 # Configuration
 
-The settings are `vdb-mysql`'s, with the same names, defaults and meaning: see `vdb-mysql/docs/configuration.md`. They
-come from environment variables, then `/etc/vdb/vdb.yaml`, then defaults, and an invalid value stops start-up with a
-message naming the variable.
+Settings come from environment variables, then `/etc/vdb/vdb.yaml` (`VDB_CONFIG_FILE`; keys are the names below in
+lower case without `VDB_`), then defaults. An invalid value stops start-up with a message naming the variable.
 
-What reads differently here:
+| Variable | Default | Meaning |
+|---|---|---|
+| `VDB_SOURCE_HOST`, `VDB_SOURCE_PORT` | required, 3306 | The Source |
+| `VDB_SOURCE_USER`, `VDB_SOURCE_PASSWORD` or `VDB_SOURCE_PASSWORD_FILE` | required, empty | The service account |
+| `VDB_SOURCE_DATABASES` | every visible database | Comma-separated databases to expose |
+| `VDB_SOURCE_SSL_CA` | empty | PEM file of the CA to check the Source certificate against; empty checks nothing (`installation.md`) |
+| `VDB_ENV_ID` | host name | Tags every Source statement's comment |
+| `VDB_ENV_CLASS` | `small` | `small`, `medium` or `large`: `mariadbd` buffers and connection limits |
+| `VDB_LISTEN_PORT` | 3306 | The client port |
+| `VDB_CLIENT_TLS_CERT_FILE`, `VDB_CLIENT_TLS_KEY_FILE` | empty | Client TLS certificate; otherwise `mariadbd` generates one |
+| `VDB_MEMORY_RESERVE` | 0.10 | Fraction of memory kept free; writes past it fail with 1114 |
+| `VDB_DELTA_MAX_BYTES` | 0 | A fixed cap on the Delta's size (0: none) |
+| `VDB_AUTO_INCREMENT_GAP` | 1000000 | Gap above the Source's `AUTO_INCREMENT` for new rows of Source tables |
+| `VDB_BATCH_ROWS`, `VDB_BATCH_BYTES` | 4096, 524288 | Rows and bytes per batch and per Source page |
+| `VDB_INSERT_BATCH`, `VDB_LOOKUP_BATCH` | 1000, 1000 | Rows per bulk insert batch; keys per Source lookup |
+| `VDB_WRITE_BATCH` | 1000 | Rows per batched `UPDATE` or `DELETE` (0: off) |
+| `VDB_SOURCE_READ_AHEAD` | `on` | Fetch the next page while the last one is used |
+| `VDB_SOURCE_MAX_CONNECTIONS` | from the class | Snapshot connections to the Source |
+| `VDB_SOURCE_CONNECT_WAIT` | 5s | Wait for a Source connection |
+| `VDB_SOURCE_REQUEST_TIMEOUT` | 30s | `max_statement_time` of the Source session |
+| `VDB_MAX_SOURCE_ROWS` | 0 | Rows one statement may read from the Source (0: no limit) |
+| `VDB_SOURCE_RETRY_WINDOW` | 10s | Retries before a snapshot opens |
+| `VDB_SOURCE_SNAPSHOT` | `on` | `off` reads without a consistent snapshot |
+| `VDB_SOURCE_SNAPSHOT_IDLE_TIMEOUT`, `VDB_SOURCE_SNAPSHOT_MAX_AGE` | 60s, 15m | Snapshot limits |
+| `VDB_SOURCE_SNAPSHOT_POLICY` | `strict` | `relaxed` renews an expired snapshot with a warning |
+| `VDB_SOURCE_BUSY_THREADS` | 64 | Background reads pause above this many running Source threads |
+| `VDB_COUNT_MAX_SHADOWED` | 100000 | Above this many changed keys, `COUNT(*)` counts rows instead |
+| `VDB_PUSHDOWN` | `on` | Push conditions to the Source |
+| `VDB_SCHEMA_POLL`, `VDB_GRANT_POLL` | 60s, 30s | Polling intervals |
+| `VDB_SOURCE_LOG_SIZE`, `VDB_SOURCE_LOG_FILE` | 10000, empty | The Source request log |
+| `VDB_LOG_FORMAT` | `json` | `json` or `text` |
+| `VDB_LOG_LEVEL` | `info` | `debug` adds debug-level logs; environment only |
+| `VDB_PLUGIN_DIR` | `/var/lib/vdb/plugins` | VDB plugins |
+| `VDB_MYSQLD_STOP_TIMEOUT`, `VDB_MYSQLD_RESTART_WINDOW` | 30s, 5m | `mariadbd` shutdown; three crashes in the window stop the container |
+| `VDB_MYSQLD_SORT_BUFFER_SIZE`, `VDB_MYSQLD_JOIN_BUFFER_SIZE`, `VDB_MYSQLD_TMP_TABLE_SIZE`, `VDB_MYSQLD_INNODB_BUFFER_POOL_SIZE`, `VDB_MYSQLD_MAX_CONNECTIONS` | from the class | Override one class value of `mariadbd` |
+| `VDB_MYSQLD_CONF_DIR` | `/etc/vdb/mysqld.conf.d` | Option files for any other `mariadbd` setting |
 
-| Setting | With MariaDB |
-|---|---|
-| `VDB_SOURCE_REQUEST_TIMEOUT` | Sets `max_statement_time` on the Source session, MariaDB's counterpart of `max_execution_time` |
-| `VDB_MYSQLD_*` | Apply to `mariadbd`. The names keep `MYSQLD` so that one set of settings serves both products |
-| `VDB_SOURCE_DATABASES` | Without it, every database the service account can see |
+The `VDB_MYSQLD_*` settings apply to `mariadbd`.

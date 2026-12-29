@@ -1,7 +1,5 @@
 # Known limitations
 
-VDB for MariaDB has every limitation of `vdb-mysql/docs/known-limitations.md`, and these.
-
 ## Refused
 
 | What | Why |
@@ -16,11 +14,22 @@ VDB for MariaDB has every limitation of `vdb-mysql/docs/known-limitations.md`, a
 | `ADD COLUMN` with an expression or the current time as its default | It needs a table copy |
 | Renaming a table that a foreign key references | The key would have to follow the name |
 | `ANALYZE TABLE`, `CHECK TABLE` | Answered with "not supported" |
+| `ALTER TABLE` that needs a table copy on a Source table (renaming a column, changing a type or the primary key) | A copy would move the whole Source table into the Delta |
+| XA transactions and events | Not supported |
 
 ## Different from MariaDB
 
 | Behaviour | Why |
 |---|---|
+| The Delta is in memory and is lost when the container stops | VDB environments are ephemeral |
+| A Source row updated in VDB is frozen: later Source changes to it are not seen | The Delta holds the whole row |
+| A Source insert of a key the Delta already holds stays hidden, with a warning | The Delta wins on equal keys |
+| New rows of Source tables get `AUTO_INCREMENT` values above a gap | So they do not collide with the Source's later inserts |
+| The Source's own later writes are not locked or checked against VDB's foreign keys | VDB checks every write it makes, but cannot stop the Source |
+| Source triggers do not fire in VDB | They are not copied |
+| Indexes in collations not proven for order are read unordered; tables keyed by a collation not proven for equality accept only inserts of Source rows | Sort order and equality must match MariaDB's exactly |
+| FULLTEXT, spatial and vector indexes of Source tables are left out, with a warning | Not supported |
+| Writes past the memory reserve fail with error 1114 | The Delta lives in memory |
 | Each insert into a Source table with a `UNIQUE` key on a long `BLOB` or `TEXT` makes the Source search the whole table | MariaDB keeps such a key as an index on a hidden hash, which a client of the Source cannot use |
 | `ADD UNIQUE KEY` does not look for duplicates in the rows already there | It would read the whole Source table |
 | The parent columns of a foreign key must be a unique key, and column types are not compared | InnoDB's own checks are not part of `mariadbd` |

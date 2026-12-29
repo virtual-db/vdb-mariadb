@@ -1,7 +1,6 @@
 # Installation
 
-Nothing is released yet: build the image from the sibling checkouts (`README.md`, "Build"), then run it with the Source
-settings of `configuration.md`.
+Build the image (`README.md`, "Build"), then run it with the Source settings of `configuration.md`.
 
 ```sh
 docker volume create vdb-tmp
@@ -17,6 +16,17 @@ user `vdb` (uid 1000), which must be able to write there.
 ## The Source
 
 MariaDB 11.8. VDB only reads from it.
+
+## TLS
+
+**To the Source** VDB does what the `mariadb` and `mysql` clients do by default: it uses TLS when the Source offers it
+and connects unencrypted when it does not, and the certificate is **not checked**. This does not protect against someone
+who can intercept the connection. To check the certificate, set `VDB_SOURCE_SSL_CA` to a PEM file of the CA that signed
+it; TLS is then required and the certificate chain is checked against that file, not the host name. Passwords are never
+sent unencrypted.
+
+**From clients** `mariadbd` offers TLS with its own generated certificate, or with yours from
+`VDB_CLIENT_TLS_CERT_FILE` and `VDB_CLIENT_TLS_KEY_FILE`. Accounts that `REQUIRE SSL` on the Source require it in VDB.
 
 ## The service account
 

@@ -1,15 +1,18 @@
 # vdb-mariadb
 
-VDB for MariaDB is the MariaDB product of VirtualDB: a MariaDB-compatible database environment over a read-only
-Source. It wires `vdb-core`, `vdb-mariadb-engine` (storage) and `vdb-mysql-daemon` (logins, the plug-in socket,
-VDB's rules) together and manages `mariadbd`, its accounts and its tables (D-94). Its `vdb.so` is
+VDB for MariaDB is a MariaDB-compatible database environment over a read-only Source. Clients log in with their Source
+accounts. Reads come from the Source on demand, changes stay in the environment's in-memory Delta, and the Source is
+never written.
+
+This repository assembles the product from `vdb-core`, `vdb-mariadb-engine` (storage) and `vdb-mysql-daemon` (logins,
+the plug-in socket, VDB's rules), and manages `mariadbd`, its accounts and its tables. Its `vdb.so` comes from
 `vdb-mariadb-plugins`.
 
 ## Status
 
-**In development, not released.** It runs MariaDB 11.8.10 over a MariaDB 11.8 Source, and `trial/run.sh` checks it
-against a plain MariaDB. No image is released yet. `docs/known-limitations.md` says what is refused, what
-differs, and what has not been tested.
+Alpha; no image has been published yet. It runs MariaDB 11.8.10 over a MariaDB 11.8 Source, and `trial/run.sh`
+checks it against a plain MariaDB. [`docs/known-limitations.md`](docs/known-limitations.md) says what is refused, what
+differs and what is untested.
 
 ## Build
 
@@ -26,13 +29,6 @@ make trial                                   # check it against a MariaDB 11.8 S
 
 `make image` does the whole build in one Docker build instead.
 
-## Relationship to VDB for MySQL
-
-- The two products share the storage and daemon libraries (D-94). Server management is each product's own, even
-  where the code looks alike, so that neither database's needs leak into the other.
-- Delivery order is MySQL, then MariaDB, then PostgreSQL (`vdb-planning/docs/ADR-Native-Engine-Architecture.md`
-  §4.1).
-
 ## Documentation
 
 | Page | Covers |
@@ -40,9 +36,9 @@ make trial                                   # check it against a MariaDB 11.8 S
 | [`docs/installation.md`](docs/installation.md) | Running it, the service account, logins |
 | [`docs/configuration.md`](docs/configuration.md) | Settings |
 | [`docs/known-limitations.md`](docs/known-limitations.md) | What is refused, what differs, what is untested |
-| [`docs/product-plan.md`](docs/product-plan.md) | What is decided and what is still open |
 | [`trial/README.md`](trial/README.md) | The checks |
 
 ## License
 
-Elastic License 2.0 (ELv2). See [LICENSE.md](LICENSE.md).
+The code in this repository is under the Elastic License 2.0 ([LICENSE.md](LICENSE.md)). `vdb.so`, from
+`vdb-mariadb-plugins`, is under GPLv2, as is the MariaDB server in the image; both keep their own licenses.

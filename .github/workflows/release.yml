@@ -137,4 +137,9 @@ jobs:
           tags=$(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON")
           srcs=$(for f in digests/*; do printf '%s@%s ' "$GHCR_IMAGE" "$(cat "$f")"; done)
           docker buildx imagetools create $tags $srcs
-          docker buildx imagetools inspect "$GHCR_IMAGE:${{ github.ref_name }}"
+          # GHCR can answer "not found" for a moment after accepting a new tag.
+          for i in 1 2 3 4 5 6; do
+            docker buildx imagetools inspect "$GHCR_IMAGE:${{ github.ref_name }}" && exit 0
+            sleep 10
+          done
+          exit 1

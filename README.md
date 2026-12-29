@@ -13,8 +13,8 @@ differs, and what has not been tested.
 
 ## Build
 
-The plug-ins and the libraries (`vdb-core`, `vdb-mariadb-engine`, `vdb-mysql-storage`, `vdb-mysql-daemon`) come from
-sibling checkouts until they are released.
+`go.mod` pins `vdb-core`, `vdb-mariadb-engine`, `vdb-mysql-storage` and `vdb-mysql-daemon`, and the `Dockerfile`
+pins a tag of the plug-ins. The commands below build from a checkout of `vdb-mariadb-plugins` beside this one.
 
 ```sh
 ../vdb-mariadb-plugins/build/dev.sh server   # once: build mariadbd

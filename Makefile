@@ -1,10 +1,6 @@
-# Makefile: developer targets for vdb-mariadb. The plug-ins and the libraries
-# come from the sibling checkouts: they are not released yet.
+# Makefile: developer targets for vdb-mariadb.
 PLUGINS ?= ../vdb-mariadb-plugins
-ENGINE ?= ../vdb-mariadb-engine
-LIBS = --build-context core-src=../vdb-core --build-context engine-src=$(ENGINE) \
-	--build-context storage-src=../vdb-mysql-storage --build-context daemon-src=../vdb-mysql-daemon
-CONTEXTS = --build-context plugins-src=$(PLUGINS) $(LIBS)
+CONTEXTS = --build-context plugins-src=$(PLUGINS)
 DEV = $(CONTEXTS) --build-context mariadb=docker-image://vdb-mariadb-plugins:dev
 
 .PHONY: lint build image image-dev trial trial-down
@@ -16,7 +12,7 @@ lint:
 build:
 	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o vdb-mariadb .
 
-# image compiles MariaDB inside the build. image-dev takes MariaDB and vdb.so
+# image compiles MariaDB inside the build, with the plug-ins from $(PLUGINS). image-dev takes MariaDB and vdb.so
 # from vdb-mariadb-plugins:dev, which $(PLUGINS)/build/dev.sh dist makes.
 image:
 	docker buildx build $(CONTEXTS) --target runtime --load -t vdb-mariadb:dev .

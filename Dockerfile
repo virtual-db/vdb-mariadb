@@ -1,10 +1,8 @@
 # vdb-mariadb: the environment image, built from source, in vdb-mysql's shape.
 #
-#   plugins-src  vdb-mariadb-plugins, a local checkout (--build-context plugins-src=)
-#   core-src, engine-src, storage-src, daemon-src
-#                local checkouts of vdb-core, vdb-mariadb-engine, vdb-mysql-storage and
-#                vdb-mysql-daemon; go.mod replaces the modules with them until they
-#                are released
+#   plugins-src  vdb-mariadb-plugins at PLUGINS_REF, from its public repository.
+#                Override with a local checkout:
+#                  docker build --build-context plugins-src=../vdb-mariadb-plugins .
 #   toolchain    compilers and MariaDB's build dependencies (the plug-ins'
 #                build/toolchain.sh, the one list of them)
 #   server       MariaDB's source (by default the first line of the plug-ins'
@@ -22,13 +20,12 @@
 #   runtime      the product image (default)
 
 ARG BASE=oraclelinux:10-slim
+ARG PLUGINS_REF=v0.1.0-alpha.8
 ARG MARIADB_RELEASE=
 
 FROM scratch AS plugins-src
-FROM scratch AS core-src
-FROM scratch AS engine-src
-FROM scratch AS storage-src
-FROM scratch AS daemon-src
+ARG PLUGINS_REF
+ADD --keep-git-dir=false https://github.com/virtual-db/vdb-mariadb-plugins.git#${PLUGINS_REF} /
 
 FROM ${BASE} AS toolchain
 COPY --from=plugins-src /build/toolchain.sh /tmp/toolchain.sh
@@ -55,10 +52,6 @@ COPY --from=build /out/usr/local/mariadb /usr/local/mariadb
 
 FROM golang:1.27.4 AS go
 WORKDIR /build/vdb-mariadb
-COPY --from=core-src . /build/vdb-core
-COPY --from=engine-src . /build/vdb-mariadb-engine
-COPY --from=storage-src . /build/vdb-mysql-storage
-COPY --from=daemon-src . /build/vdb-mysql-daemon
 COPY go.mod go.sum ./
 RUN go mod download
 COPY *.go ./

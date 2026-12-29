@@ -56,6 +56,7 @@ services:
       VDB_ENV_ID: vdb-mariadb-trial
       VDB_LOG_FORMAT: text
       VDB_SCHEMA_POLL: 1s
+      VDB_SOURCE_SSL_CA: /usr/share/vdb/ca/ca.pem
       VDB_COLLATIONS_UNDER_TEST: ${VDB_COLLATIONS_UNDER_TEST:-}
     ports:
       - "13306:3306"

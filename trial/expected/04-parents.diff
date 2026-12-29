@@ -1,0 +1,49 @@
+@@
+-ERROR 1553 (HY000) at line 15: Cannot drop index 'c1': needed in a foreign key constraint
+-ERROR 1553 (HY000) at line 16: Cannot drop index 'c1': needed in a foreign key constraint
+-ERROR 1025 (HY000) at line 17: Error on rename of './testdb/#sql-alter' to './testdb/p' (errno: 150 "Foreign key constraint is incorrectly formed")
++ERROR 1296 (HY000) at line 15: Got error 1190 'VDB: foreign key c1 uses a column this ALTER TABLE removes' from vdb_mariadb_storage
++ERROR 1296 (HY000) at line 16: Got error 1190 'VDB: foreign key c1 needs an index on its columns' from vdb_mariadb_storage
++ERROR 1296 (HY000) at line 17: Got error 1190 'VDB: foreign key c1 of table ch needs the key this change removes' from vdb_mariadb_storage
++ERROR 1296 (HY000) at line 18: Got error 1190 'VDB: renaming a table a foreign key references is not supported' from vdb_mariadb_storage
+@@
+-Query OK, 0 rows affected
+-
+@@
+-ERROR 1452 (23000) at line 20: Cannot add or update a child row: a foreign key constraint fails (`testdb`.`ch`, CONSTRAINT `c1` FOREIGN KEY (`pid`) REFERENCES `p2` (`id`) ON DELETE NO ACTION)
++ERROR 1452 (23000) at line 20: Cannot add or update a child row: a foreign key constraint fails (`testdb`.`ch`, CONSTRAINT `c1` FOREIGN KEY (`pid`) REFERENCES `p` (`id`) ON DELETE NO ACTION)
+@@
+-ch	CREATE TABLE `ch` (\n  `id` int(11) NOT NULL,\n  `pid` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `c1` (`pid`),\n  CONSTRAINT `c1` FOREIGN KEY (`pid`) REFERENCES `p2` (`id`) ON DELETE NO ACTION\n) ENGINE=E DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci
++ch	CREATE TABLE `ch` (\n  `id` int(11) NOT NULL,\n  `pid` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `c1` (`pid`),\n  CONSTRAINT `c1` FOREIGN KEY (`pid`) REFERENCES `p` (`id`) ON DELETE NO ACTION\n) ENGINE=E DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci
+@@
++ERROR 1051 (42S02) at line 23: Unknown table 'testdb.p2'
+@@
+-Query OK, 0 rows affected
+-
+@@
+-ERROR 1452 (23000) at line 25: Cannot add or update a child row: a foreign key constraint fails (`testdb`.`ch`, CONSTRAINT `c1` FOREIGN KEY (`pid`) REFERENCES `p2` (`id`) ON DELETE NO ACTION)
+@@
++Query OK, 1 row affected
++
+@@
+-ERROR 1005 (HY000) at line 27: Can't create table `testdb`.`bad` (errno: 150 "Foreign key constraint is incorrectly formed")
++ERROR 1296 (HY000) at line 27: Got error 1190 'VDB: foreign key bad_ibfk_1 references a table that does not exist' from vdb_mariadb_storage
+@@
+-history
+-ids
+@@
++p
+@@
+-10 rows in set
++9 rows in set
+@@
+-history
+-ids
+@@
++p
+@@
+-10 rows in set
++9 rows in set
+@@
+-Query OK, 10 rows affected
++Query OK, 9 rows affected

@@ -1,0 +1,20 @@
+@@
+-ERROR 1062 (23000) at line 19: Duplicate entry '7' for key 'um'
+@@
++Query OK, 0 rows affected
++Records: 0  Duplicates: 0  Warnings: 0
++
+@@
+-a	CREATE TABLE `a` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `v` varchar(20) DEFAULT 'y',\n  `n` int(11) DEFAULT (1 + 2),\n  `u` int(11) DEFAULT NULL,\n  `more` int(11) DEFAULT 7,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `u` (`u`),\n  KEY `v` (`v`(4))\n) ENGINE=E DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci
++a	CREATE TABLE `a` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `v` varchar(20) DEFAULT 'y',\n  `n` int(11) DEFAULT (1 + 2),\n  `u` int(11) DEFAULT NULL,\n  `more` int(11) DEFAULT 7,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `u` (`u`),\n  UNIQUE KEY `um` (`more`),\n  KEY `v` (`v`(4))\n) ENGINE=E DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci
+@@
+-Query OK, 3 rows affected
+-Records: 3  Duplicates: 0  Warnings: 0
++Query OK, 0 rows affected
++Records: 0  Duplicates: 0  Warnings: 0
+@@
+-history
+-ids
+@@
+-10 rows in set
++8 rows in set

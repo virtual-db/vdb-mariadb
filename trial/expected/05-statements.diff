@@ -1,0 +1,9 @@
+@@
+-testdb.v	analyze	status	OK
++testdb.v	analyze	note	The storage engine for the table doesn't support analyze
+@@
+-testdb.v	check	status	OK
++testdb.v	check	note	The storage engine for the table doesn't support check
+@@
+-note	text	YES	MUL	NULL	
++note	text	YES		NULL	

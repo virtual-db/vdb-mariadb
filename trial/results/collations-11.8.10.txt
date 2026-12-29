@@ -1,0 +1,41 @@
+collation proof suite, mysqld 11.8.10-MariaDB
+
+utf8mb4_uca1400_ai_ci    rows  3000  order pass  equality pass
+utf8mb4_uca1400_as_ci    rows  3000  order pass  equality pass
+utf8mb4_uca1400_as_cs    rows  3000  order pass  equality pass
+utf8mb4_uca1400_nopad_ai_ci rows  3000  order pass  equality pass
+utf8mb4_general_ci       rows  3000  order pass  equality pass
+utf8mb4_unicode_ci       rows  3000  order pass  equality pass
+utf8mb4_unicode_520_ci   rows  3000  order pass  equality pass
+utf8mb3_general_ci       rows  3001  order pass  equality pass
+utf8mb3_uca1400_ai_ci    rows  3001  order pass  equality pass
+latin1_swedish_ci        rows  3000  order pass  equality pass
+ascii_general_ci         rows  3000  order pass  equality pass
+
+proven.yaml entry:
+
+  "11.8.10-MariaDB":
+    order:
+      - utf8mb4_uca1400_ai_ci
+      - utf8mb4_uca1400_as_ci
+      - utf8mb4_uca1400_as_cs
+      - utf8mb4_uca1400_nopad_ai_ci
+      - utf8mb4_general_ci
+      - utf8mb4_unicode_ci
+      - utf8mb4_unicode_520_ci
+      - utf8mb3_general_ci
+      - utf8mb3_uca1400_ai_ci
+      - latin1_swedish_ci
+      - ascii_general_ci
+    equality:
+      - utf8mb4_uca1400_ai_ci
+      - utf8mb4_uca1400_as_ci
+      - utf8mb4_uca1400_as_cs
+      - utf8mb4_uca1400_nopad_ai_ci
+      - utf8mb4_general_ci
+      - utf8mb4_unicode_ci
+      - utf8mb4_unicode_520_ci
+      - utf8mb3_general_ci
+      - utf8mb3_uca1400_ai_ci
+      - latin1_swedish_ci
+      - ascii_general_ci

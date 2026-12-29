@@ -1,0 +1,6 @@
+@@
++ERROR 1290 (HY000) at line 22: The MariaDB server is running with the NO_ENGINE_SUBSTITUTION option so it cannot execute this statement
+@@
+-Query OK, 0 rows affected
+-Records: 0  Duplicates: 0  Warnings: 0
+-

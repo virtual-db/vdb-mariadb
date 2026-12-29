@@ -1,0 +1,3 @@
+@@
+-ERROR 1701 (42000) at line 50: Cannot truncate a table referenced in a foreign key constraint (`testdb`.`orders`, CONSTRAINT `fk_user` FOREIGN KEY (`user_id`) REFERENCES `testdb`.`users` (`id`))
++ERROR 1701 (42000) at line 50: Cannot truncate a table referenced in a foreign key constraint (`testdb`.`orders`, CONSTRAINT `fk_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE)

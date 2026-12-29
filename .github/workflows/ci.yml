@@ -1,0 +1,69 @@
+# ci.yml: Lint, Test and Image on pull requests; the status checks main's
+# ruleset requires. They do not run again on the merge to main.
+name: CI
+
+on:
+  pull_request:
+
+# A new push to a pull request cancels that pull request's run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CACHE: ghcr.io/virtual-db/vdb-mariadb-buildcache
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: vet
+        run: go vet ./...
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: test
+        run: go test -race ./...
+
+  image:
+    name: Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Free disk space for the MariaDB build
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker system prune -af
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The build cache lives in GHCR (CACHE), not the Actions cache: it never
+      # expires, so the MariaDB build compiles once. Pull requests from forks
+      # only read it.
+      - name: Build the image (no push)
+        run: |
+          to=()
+          if [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
+            to=(--cache-to "type=registry,ref=$CACHE:release-amd64,mode=max")
+          fi
+          docker buildx build . --target runtime --cache-from "type=registry,ref=$CACHE:release-amd64" "${to[@]}"

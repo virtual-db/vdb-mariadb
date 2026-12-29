@@ -48,7 +48,7 @@ func runConcurrent(env Env, cfg Config, seed int64) (*Mismatch, int, error) {
 			return nil, 0, err
 		}
 		defer p.close()
-		iso := isolations[(k+int(seed))%len(isolations)]
+		iso := isolations[(int64(k)+seed)%int64(len(isolations))]
 		q := "SET SESSION TRANSACTION ISOLATION LEVEL " + iso
 		if _, err := p.vdb.ExecContext(bg(), q); err != nil {
 			return nil, 0, err

@@ -8,7 +8,7 @@ VDB's rules) together and manages `mariadbd`, its accounts and its tables (D-94)
 ## Status
 
 **In development, not released.** It runs MariaDB 11.8.10 over a MariaDB 11.8 Source, and `trial/run.sh` checks it
-against a plain MariaDB. There are no images, tags or CI yet. `docs/known-limitations.md` says what is refused, what
+against a plain MariaDB. No image is released yet. `docs/known-limitations.md` says what is refused, what
 differs, and what has not been tested.
 
 ## Build

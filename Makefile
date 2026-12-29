@@ -3,7 +3,7 @@ PLUGINS ?= ../vdb-mariadb-plugins
 CONTEXTS = --build-context plugins-src=$(PLUGINS)
 DEV = $(CONTEXTS) --build-context mariadb=docker-image://vdb-mariadb-plugins:dev
 
-.PHONY: lint build image image-dev trial trial-down
+.PHONY: lint build image image-dev trial trial-down oracle
 
 lint:
 	test -z "$$(gofmt -l .)"
@@ -28,3 +28,7 @@ trial:
 
 trial-down:
 	docker compose -p vdb-mariadb-trial -f trial/compose.yml down -v
+
+# oracle compares VDB with InnoDB over generated statements (oracle/); it needs the images above.
+oracle:
+	./oracle/run.sh -seeds-file seeds.txt

@@ -1,0 +1,10 @@
+-- vdb-mariadb oracle regression: a long UNIQUE value committed after a
+-- transaction's snapshot
+-- seed: 1
+-- mode: single
+-- session 1: BEGIN;
+-- session 1: SELECT COUNT(*) FROM {p}_l;
+-- session 2: INSERT INTO {p}_l VALUES (1000, 'later', 1);
+-- session 1: INSERT INTO {p}_l VALUES (1001, 'later', 2);
+-- session 1: ROLLBACK;
+-- session 1: SELECT * FROM {p}_l WHERE b = 'later';

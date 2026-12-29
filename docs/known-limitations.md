@@ -43,5 +43,6 @@
 
 `SKIP LOCKED` and `CREATE PACKAGE` (accepted with `sql_mode=ORACLE`) are accepted but unproven.
 
-There is no oracle run (MariaDB's own test suite against VDB), no load test and no test with client drivers other than
-MariaDB's command-line client. `trial/run.sh` is all the evidence so far.
+MariaDB's own test suite has not been run against VDB, there is no load test and no test with client drivers other than
+MariaDB's command-line client. The oracle (`oracle/`) and
+the trial (`trial/run.sh`) are the evidence so far.

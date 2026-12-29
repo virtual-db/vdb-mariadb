@@ -99,7 +99,7 @@ wait
 sleep 1
 vdb <<< "INSERT INTO longs VALUES (104, 'later', 'v', 104);" > /dev/null
 wait
-is "a long UNIQUE value committed after the snapshot is a duplicate" "ERROR 1062.*'later'" "$(cat out/later)"
+is "a long UNIQUE value committed after the snapshot is refused, as InnoDB does" "ERROR 1020.*'longs'" "$(cat out/later)"
 
 echo "--- schema poll"
 client source-db test_admin testadmin <<< 'CREATE TABLE late (id INT PRIMARY KEY, v VARCHAR(9)); INSERT INTO late VALUES (1, "new"); ALTER TABLE parted ADD COLUMN w INT DEFAULT 8;'

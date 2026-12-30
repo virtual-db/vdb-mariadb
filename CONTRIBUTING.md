@@ -24,5 +24,5 @@ plug-ins in `vdb-mariadb-plugins`.
 ## Releases
 
 Publishing a GitHub release for a tag `vX.Y.Z` runs `.github/workflows/release.yml`: on amd64 and arm64 it builds the
-image, runs the oracle against exactly that image, and only if both pass tags it in the registry. Pushing a tag alone
+image, runs the oracle against exactly that image, and only if both pass pushes it to the registry. Pushing a tag alone
 releases nothing.
